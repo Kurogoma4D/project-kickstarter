@@ -1,0 +1,68 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 18 * * *" # 03:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # 夜間は件数を増やして長く回す
+      SPEC_VERIFY_CASES: ${{ github.event_name == 'schedule' && '200000' || '2000' }}
+      SPEC_VERIFY_TRACES: ${{ github.event_name == 'schedule' && '1000' || '30' }}
+      SPEC_VERIFY: node .claude/skills/formal-spec/assets/spec-verify/bin/spec-verify.mjs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: formal/.lake
+          key: lake-${{ hashFiles('formal/lean-toolchain', 'formal/lake-manifest.json', 'formal/**/*.lean', '.claude/skills/formal-spec/assets/speckit/**/*.lean') }}
+          restore-keys: lake-
+      - name: Install verification tools
+        run: |
+          npm ci --prefix .claude/skills/formal-spec/assets/spec-verify
+          npm install -g @informalsystems/quint@0.35.0
+
+      # 各言語のツールチェーンの準備と QA をここに置く（spec-verify.yaml の targets の build が使うもの）
+
+      - name: Formal spec
+        run: $SPEC_VERIFY formal
+      - name: AST checks
+        if: success() || failure()
+        run: $SPEC_VERIFY ast
+      - name: Conformance
+        run: $SPEC_VERIFY conform
+      - name: Report
+        if: always()
+        run: $SPEC_VERIFY report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: verification-report
+          path: .spec-verify/
+          if-no-files-found: ignore

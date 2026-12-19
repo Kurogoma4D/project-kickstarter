@@ -1,0 +1,25 @@
+specMap: formal/spec-map.yaml
+lean:
+  dir: formal
+  modules: [Spec]
+  namespace: Spec
+  oracle: spec-oracle
+quint:
+  dir: formal/quint
+  backend: rust
+  maxSteps: 12
+  traces: 30
+rules: verify/rules
+outDir: .spec-verify
+conform:
+  cases: 2000
+  seed: 1
+gates:
+  minFormalizedRatio: 0
+targets:
+  - name: typescript
+    language: typescript
+    cwd: .
+    sources: ["src/**/*.ts"]
+    tests: ["test/**/*.ts"]
+    adapter: ["node", "src/spec-adapter.ts"]

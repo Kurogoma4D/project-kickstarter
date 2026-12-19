@@ -1,0 +1,15 @@
+{
+  "name": "spec-verify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Checks that a formal specification (Lean / Quint) and its implementations agree.",
+  "type": "module",
+  "bin": { "spec-verify": "bin/spec-verify.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test \"test/**/*.test.mjs\"" },
+  "dependencies": {
+    "tree-sitter-wasms": "0.1.13",
+    "web-tree-sitter": "0.25.10",
+    "yaml": "2.9.1"
+  }
+}

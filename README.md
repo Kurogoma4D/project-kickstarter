@@ -28,6 +28,13 @@ Claude Code と Codex の両方が読める形でエージェント定義を提�
     ├── spec-to-issues/SKILL.md        # spec.md → タスク分解 → Issue 起票
     ├── task-to-issue/SKILL.md         # 単発タスクを1件の Issue として起票
     ├── supply-chain-guard/SKILL.md    # サプライチェーン対策（ガードレール構築 → 監査 → Issue 起票）
+    ├── formal-spec/                   # 形式仕様（Lean・Quint）と実装の検証
+    │   ├── SKILL.md
+    │   ├── references/                # 記法・アダプタ規約・spec-verify の使い方
+    │   └── assets/
+    │       ├── speckit/               # Lean パッケージ（判定器・定理監査・型の書き出し）
+    │       ├── spec-verify/           # 検証ツール（Node.js）
+    │       └── templates/             # formal/・spec-verify.yaml・verify.yml の雛形
     ├── auto-issue-worker/SKILL.md     # Issue 自動消化
     ├── issue-worker/SKILL.md          # 単一 Issue を実装・1回レビューして PR を残す
     └── pentest/SKILL.md               # ペネトレーションテスト → 脆弱性 Issue 起票
@@ -195,6 +202,8 @@ Rust の場合:
   ↓
 /supply-chain-guard → 依存固定・Claude Code 権限・CI を堅牢化し、残存リスクを Issue 起票
   ↓
+/formal-spec → 検証レベル L1 以上の要件を Lean・Quint で形式化・証明し、検証ワークフローを用意
+  ↓
 spec.md を元にプロジェクトの README.md を更新
   ↓
 差分をコミット & push（spec.md・README.md・.claude/・堅牢化設定をリモートへ）
@@ -239,6 +248,7 @@ Claude Code・Codex とも `/skill-name`（Codex は `$skill-name`）で起動�
 | `spec-to-issues` | `/spec-to-issues` | `spec.md` をタスク分解し GitHub Issue を起票する |
 | `task-to-issue` | `/task-to-issue` | 単発タスクをヒアリングし1件の Issue として起票する |
 | `supply-chain-guard` | `/supply-chain-guard` | 依存・エージェント環境・CI を堅牢化し、残存リスクを Issue 起票する |
+| `formal-spec` | `/formal-spec` | 要件を Lean・Quint で形式化して証明し、実装との適合を検証する仕組みを用意する |
 | `auto-issue-worker` | `/auto-issue-worker` | 起票済み Issue を PM として並列で実装・レビュー・マージする |
 | `issue-worker` | `/issue-worker` | 単一 Issue を実装し観点別パネルで1回レビューして PR を残す（マージしない） |
 | `pentest` | `/pentest` | 静的解析と動的テストで脆弱性を検出し Issue を起票する |
@@ -247,6 +257,26 @@ Claude Code・Codex とも `/skill-name`（Codex は `$skill-name`）で起動�
 |---|---|
 | `code-reviewer` | PR を観点別の専門レビュアーとして（または単体でフル）レビューする |
 | `issue-implementer` | Tech Specialist として GitHub Issue を worktree で実装し PR を作成・修正する |
+
+## 形式仕様と検証
+
+`/formal-spec` は spec.md の要件ごとに決めた検証レベルに従って、仕様と実装の一致を機械的に確かめる仕組みを用意する。
+
+| レベル | 対象の目安 | 仕様 | 実装の検証 |
+|---|---|---|---|
+| L0 | UI・文言・設定 | 自然言語の受入基準 | 通常のテスト |
+| L1 | 入出力が明確な純粋ロジック | Lean の性質 | 生成した入力ごとに実装の出力で性質を判定 |
+| L2 | 状態遷移・並行性・プロトコル | Quint の状態機械と不変条件 | Quint のトレースを実装で再生 |
+| L3 | 誤りが致命的な中核ロジック | Lean の参照モデル・性質・証明 | 参照モデルとの差分テスト＋型の対応チェック |
+
+検証は `spec-verify` がまとめて行う。
+
+- `formal`: Lean のビルド、定理の公理監査（`sorry` と独自公理を拒否）、Quint の型検査・テスト・不変条件の探索・モデル検査
+- `ast`: tree-sitter で実装を解析し、`@spec FR-n` タグによる要件・実装・テストの追跡、Lean の型と実装の型の対応、構造ルールを検査
+- `conform`: 各言語のアダプタ（JSON Lines で要求を受けて実装を呼ぶ実行ファイル）を通して、参照モデルとの差分テスト、性質の判定、Quint トレースの再生を行う
+- `report`: 形式化率・証明完了率・追跡率・不一致件数などの指標とゲート判定を `verification-report.json` / `.md` に出す
+
+対応言語は TypeScript・Dart・Swift・Kotlin。記法とアダプタの規約は `.claude/skills/formal-spec/references/` を参照。
 
 ## ライセンス
 
