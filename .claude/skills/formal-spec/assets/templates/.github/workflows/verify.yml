@@ -65,4 +65,5 @@ jobs:
         with:
           name: verification-report
           path: .spec-verify/
+          include-hidden-files: true
           if-no-files-found: ignore
