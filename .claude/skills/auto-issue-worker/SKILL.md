@@ -61,6 +61,9 @@ If nothing runs there, merges rest on the specialists' self-reported checks alon
 user, and ask whether to continue on that basis or stop so a check workflow can be added.
 Record the answer and do not ask again this session.
 
+When the repository has `spec-verify.yaml`, the `verify` workflow is part of the merge gate:
+a PR whose verify check fails is not merged, whatever the review verdict.
+
 ### Step 1 — Build the work plan
 
 ```bash
@@ -117,6 +120,8 @@ gh pr view <pr-number> --repo {{GITHUB_OWNER}}/{{GITHUB_REPO}} --json additions,
   file/network I/O, authentication, or configuration resolution.
 - Dispatch **Architecture & Performance** only if the diff touches new types, module
   boundaries, or a hot path.
+- Dispatch **Spec Conformance** only if the repository has `spec-verify.yaml` and the diff
+  touches `formal/`, `spec.md`, an adapter, or code tagged `@spec`.
 
 Perspectives (criteria for each):
 
@@ -124,6 +129,7 @@ Perspectives (criteria for each):
 2. **Security** — injection, path traversal, unsafe operations, dependency risks
 3. **Testing & Quality** — test coverage, edge-case tests, lint hygiene, debug leftovers
 4. **Architecture & Performance** — design fit with the codebase, maintainability, inefficiencies, over-implementation
+5. **Spec Conformance** — `@spec` tags, no unapproved spec changes, logic-free adapters, structural rules and type correspondence
 
 For every PR produced by the batch, launch the selected panel. All reviewers — across all
 perspectives **and across all PRs in the batch** — go in a single message so they run in

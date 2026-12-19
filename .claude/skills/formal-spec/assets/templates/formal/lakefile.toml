@@ -1,0 +1,14 @@
+name = "spec"
+version = "0.1.0"
+defaultTargets = ["Spec", "spec-oracle"]
+
+[[require]]
+name = "speckit"
+path = "../.claude/skills/formal-spec/assets/speckit"
+
+[[lean_lib]]
+name = "Spec"
+
+[[lean_exe]]
+name = "spec-oracle"
+root = "Oracle"

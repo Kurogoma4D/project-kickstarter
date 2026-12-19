@@ -67,6 +67,16 @@ lower is carried by a follow-up issue, not by another review round.
 - No debug statements in production code.
 - No overly broad suppression of lint warnings.
 
+**Spec Conformance** (only when the repository has `spec-verify.yaml`)
+
+- Does every declaration that implements an L1+ requirement, and every test that covers it,
+  carry `@spec FR-<n>`? Are the ids real requirements?
+- Does the diff change `formal/` or the properties in `spec.md`? That is only acceptable in
+  an issue that asks for a spec change; anywhere else it is blocking.
+- Does the adapter stay free of logic, converting JSON and calling the implementation?
+- Does the change break a structural rule in `verify/rules/`, or a type correspondence in
+  `formal/spec-map.yaml`? Run `spec-verify ast` in your worktree to check.
+
 **Architecture & Performance**
 
 - Does the architecture follow idiomatic patterns for the project's language/framework? Is

@@ -37,6 +37,7 @@ has already answered:
 3. **Scope** — Core features in scope for this iteration.
 4. **Out of scope** — Explicitly what will *not* be built now (prevents scope creep).
 5. **Functional requirements** — Concrete behaviors, user flows, inputs/outputs.
+   For each requirement, also agree on its **verification level** and **properties** (see below).
 6. **Design & branding** — For projects with a user-facing frontend, the visual direction
    and branding assets to produce (see below). Skip entirely if the project has no UI
    (e.g. a library or backend-only service).
@@ -45,6 +46,21 @@ has already answered:
    trustworthy (see below). Capture this so `/supply-chain-guard` can enforce it later.
 9. **Constraints** — Tech stack, platforms, deadlines, dependencies, existing systems.
 10. **Open questions / risks** — Unknowns to resolve before or during implementation.
+
+When covering **Functional requirements**, assign each requirement a verification level so
+`/formal-spec` knows how far to formalize it:
+
+- **L0** — UI, copy, configuration: natural-language acceptance criteria and ordinary tests.
+- **L1** — pure logic with clear inputs and outputs: properties checked on every generated input.
+- **L2** — state transitions, concurrency, protocols: a state machine with invariants, replayed
+  against the implementation.
+- **L3** — core logic where a wrong answer is costly: an executable reference model, proofs of
+  its properties, and the implementation compared with the model.
+
+Choose by the impact of a defect and by whether the behaviour can be stated as a function of
+the input; when unsure, propose L1. For L1 and above, restate the acceptance criteria as
+numbered properties (`P1`, `P2`, …), each a single sentence that can be checked on one input
+and its output, or on one state (for example "the discount never exceeds the subtotal").
 
 When covering **Supply-chain security**, gather the policy the project wants to hold itself
 to so it can be set up during environment construction rather than bolted on later:
@@ -140,7 +156,11 @@ Omit sections that genuinely do not apply, but keep the heading order.
 
 ## 5. Functional Requirements
 ### FR-1: <Title>
+- 検証レベル: <L0 | L1 | L2 | L3>
 - <Behavior, user flow, inputs/outputs, acceptance criteria>
+- 性質:
+  - P1: <property checkable on one input and its output, or on one state>
+- 形式仕様: <formal/Spec/FR1.lean or formal/quint/FR1.qnt, filled by /formal-spec>
 
 ## 6. Design & Branding
 > Omit this whole section if the project has no user-facing frontend.
@@ -194,7 +214,8 @@ so the `spec-to-issues` skill can reference them when creating issues.
 
 - Show a summary of what was written and the path to `spec.md`.
 - Ask the user to confirm or request changes; iterate until they approve.
-- Once approved, tell the user they can run `/spec-to-issues` to break the spec into GitHub issues.
+- Once approved, tell the user they can run `/formal-spec` to formalize the L1+ requirements,
+  and `/spec-to-issues` to break the spec into GitHub issues.
 
 ## Rules
 
