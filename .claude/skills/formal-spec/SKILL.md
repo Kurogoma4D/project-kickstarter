@@ -57,7 +57,9 @@ Skip what already exists.
   `dart`, `swift`, `kotlin`): source and test globs, the build command for the adapter,
   and the adapter command.
 - Install the tool: `npm ci --prefix .claude/skills/formal-spec/assets/spec-verify`.
-- Add `.spec-verify/` and `formal/.lake/` to `.gitignore`.
+- Add `.spec-verify/`, `formal/.lake/` and `_apalache-out/` to `.gitignore`. Apalache
+  writes its logs to `_apalache-out/` in the repository root when `spec-verify formal` runs
+  `quint verify`.
 - Show the user the workflow in `assets/templates/.github/workflows/verify.yml` with the
   project's toolchain setup and QA steps added, and create it after their approval. Keep
   every action pinned to a commit SHA.
