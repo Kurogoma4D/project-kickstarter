@@ -58,6 +58,13 @@ If the `ponytail` skill is available in this environment, invoke it before writi
 {{LANGUAGE_SPECIFIC_IMPLEMENTATION_GUIDELINES}}
 - Maintain consistency with existing code patterns
 - Add or update tests to cover the new functionality or bug fix
+- If the repository has `spec-verify.yaml` and the issue names an L1+ requirement:
+  - Put `@spec FR-<n>` in a comment right before each declaration that implements the
+    requirement and before each test that covers it.
+  - Keep the adapter in step with the implementation (it converts JSON and calls the real
+    code, nothing more).
+  - Do not edit `formal/` or the properties in `spec.md`. If the spec looks wrong, stop and
+    report it instead of changing it to match the code.
 - Update dependency configurations as needed
 
 ### Minimum viable implementation
@@ -95,6 +102,11 @@ certain of the reason, state the observed constraint instead of inventing a rati
 Execute the following checks in order:
 
 {{QA_COMMANDS}}
+
+- If the repository has `spec-verify.yaml`, also run
+  `node .claude/skills/formal-spec/assets/spec-verify/bin/spec-verify.mjs all`. On a
+  mismatch, read the case saved under `.spec-verify/counterexamples/` and fix the
+  implementation.
 
 - Run each command to completion in a single foreground call. Never background a
   long-running test command and wait for a notification — that leaves you without control

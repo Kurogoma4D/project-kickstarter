@@ -55,6 +55,12 @@ the repository root, read it first — it is the richest source of project facts
 - `PROJECT_NAME`, `PROJECT_DESCRIPTION`, `PROJECT_SHORT_DESCRIPTION` ← Overview section.
 - `PROJECT_STRUCTURE`, `KEY_DEPENDENCIES`, `LANGUAGE_VERSION_NOTE`, `TECH_STACK`,
   `QA_COMMANDS` ← Constraints section (tech stack, platforms, dependencies, tooling).
+- When any requirement in `spec.md` has verification level L1 or higher, add the spec check
+  to `QA_COMMANDS`:
+
+  ```markdown
+  - **Spec**: `node .claude/skills/formal-spec/assets/spec-verify/bin/spec-verify.mjs all` — formal spec, AST checks and conformance pass
+  ```
 - Use these as pre-filled defaults; only ask the user to confirm or fill what `spec.md`
   does not cover. If there is no `spec.md`, suggest running `/spec-builder` first, but
   proceed with the interview if the user prefers.

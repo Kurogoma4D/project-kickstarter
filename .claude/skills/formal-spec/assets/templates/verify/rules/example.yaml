@@ -1,0 +1,9 @@
+# 構造ルール。query は tree-sitter のクエリで、@hit を付けた捕捉の位置を報告する。
+# mode: forbid（既定）は一致したら違反、require は一致しなければ違反。
+id: no-float-literal-in-money
+spec: FR-1
+language: typescript
+files: ["src/money/**/*.ts"]
+message: 金額計算に小数リテラルを使わない
+query: |
+  ((number) @hit (#match? @hit "[.eE]"))

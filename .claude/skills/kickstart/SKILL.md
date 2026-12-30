@@ -14,7 +14,7 @@ Optional context from the user: $ARGUMENTS
 ## Step 0 — Orient
 
 - Briefly tell the user the workflow you will run: `spec-builder` → `template-setup` →
-  `supply-chain-guard` → update README → commit & push → `spec-to-issues`, then offer
+  `supply-chain-guard` → `formal-spec` → update README → commit & push → `spec-to-issues`, then offer
   `auto-issue-worker`, and optionally `pentest` once enough is implemented.
 - Detect current state so you can skip already-done steps:
   - Does `spec.md` exist at the repository root?
@@ -46,7 +46,15 @@ Optional context from the user: $ARGUMENTS
   feed `/auto-issue-worker` later.
 - Doing this before the commit step ensures the hardening config is committed with the setup.
 
-## Step 4 — Update the project README
+## Step 4 — Formalize the spec (`formal-spec`)
+
+- Invoke the **formal-spec** skill when `spec.md` assigns verification level L1 or higher to
+  any requirement. It writes the Lean / Quint specs under `formal/`, proves and checks them,
+  and sets up `spec-verify.yaml` and the verify workflow.
+- If every requirement is L0, tell the user and continue to Step 5.
+- The workflow and configuration it creates are committed with the setup in Step 6.
+
+## Step 5 — Update the project README
 
 With the requirements settled in `spec.md`, refresh the project's own `README.md` so it
 describes what is actually being built.
@@ -59,7 +67,7 @@ describes what is actually being built.
 - Preserve any still-relevant existing sections (license, badges, contribution notes).
 - Show the user the result and get approval before moving on.
 
-## Step 5 — Commit & push the setup
+## Step 6 — Commit & push the setup
 
 Now that `spec.md` exists, the placeholders are filled, the supply-chain guardrails are in
 place, and the README is updated, commit and push the diff so the configured template, spec,
@@ -68,8 +76,9 @@ README, and hardening config are on the remote before issues are created.
 - Show the user the diff (`git status` / `git diff`) and confirm the changes look right.
 - If on the default branch, create a branch first (e.g. `kickstart-setup`).
 - Stage and commit the changes — typically `spec.md`, `README.md`, the rewritten `.claude/`
-  files, and any supply-chain hardening config (`.npmrc`, `.github/workflows/`,
-  `dependabot.yml`, `.claude/settings.json`):
+  files, any supply-chain hardening config (`.npmrc`, `.github/workflows/`,
+  `dependabot.yml`, `.claude/settings.json`), and the verification setup (`formal/`,
+  `spec-verify.yaml`, `verify/`):
 
   ```bash
   git add -A   # spec.md, README.md, .claude, and any supply-chain hardening config
@@ -79,22 +88,22 @@ README, and hardening config are on the remote before issues are created.
 
 - Append the standard co-author trailer to the commit message.
 - If push fails (no remote, auth, protected branch), report it and ask the user how to
-  proceed instead of forcing it. Do not proceed to Step 6 until the changes are pushed (or
+  proceed instead of forcing it. Do not proceed to Step 7 until the changes are pushed (or
   the user explicitly chooses to skip pushing).
 
-## Step 6 — Break into issues (`spec-to-issues`)
+## Step 7 — Break into issues (`spec-to-issues`)
 
 - Invoke the **spec-to-issues** skill to decompose `spec.md` and register GitHub issues.
 - This skill confirms the task list with the user before creating any issues — respect that.
 - Capture the list of created issue numbers/URLs.
 
-## Step 7 — Offer automated implementation (`auto-issue-worker`)
+## Step 8 — Offer automated implementation (`auto-issue-worker`)
 
 - Once issues exist, **ask the user** whether to start implementing them now.
 - Only if they confirm, invoke the **auto-issue-worker** skill.
 - This step makes real code changes and PRs, so never start it without explicit approval.
 
-## Step 8 — Penetration test (`pentest`, optional)
+## Step 9 — Penetration test (`pentest`, optional)
 
 - Once enough of the project is implemented to be worth probing, **ask the user** whether to
   run an authorized penetration test.

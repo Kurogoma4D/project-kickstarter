@@ -36,6 +36,13 @@ Break the spec into discrete, independently-implementable tasks:
 - Identify **dependencies** between tasks (e.g. "API endpoint" depends on "data model").
   `/auto-issue-worker` skips issues whose dependencies are still open, so record them.
 - Reference the originating spec section in each task (e.g. "From FR-2").
+- When any requirement has verification level L1 or higher, plan the verification work as
+  its own tasks, ahead of the implementation tasks that depend on it:
+  - Setting up the verification workspace with `/formal-spec` (`formal/`, `spec-verify.yaml`,
+    the verify workflow), if it does not exist yet.
+  - One task per requirement whose formal spec is not written or proven yet.
+  - One adapter task per implementation target (the executable that speaks the adapter
+    protocol in `.claude/skills/formal-spec/references/conventions.md`).
 
 ### Step 3 — Confirm the plan with the user
 
@@ -70,6 +77,10 @@ From: <spec section, e.g. FR-2 / Non-Functional Requirements>
 - [ ] <How the behaviour is verified: the automated test that covers it, or the manual
       steps to reproduce it>
 
+## Verification
+<For L1+ requirements: the level, the properties (P1, …), the Lean theorems or Quint
+invariants, and "`spec-verify all` passes for this target". Write "L0" otherwise.>
+
 ## Dependencies
 Depends on: <#<n>, #<n> — or "none">
 EOF
@@ -90,6 +101,9 @@ Rules for issue creation:
 - Every issue's **Acceptance Criteria** must say how the change is verified, with a check the
   implementer can actually run in this project — normally an automated test at the level the
   change lives at.
+- For an L1+ requirement, the acceptance criteria include `@spec FR-<n>` tags on the
+  implementation and its tests, and `spec-verify all` passing. Implementation tasks never
+  change `formal/`; a spec change is its own task.
 - Require end-to-end verification only where the project already has a harness that runs it.
   Where it does not, ask for the manual verification steps in the PR description instead, and
   make building that harness its own task. An acceptance criterion nothing can execute is

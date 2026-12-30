@@ -107,6 +107,16 @@ a small diff their cost outweighs what they find.
 - Comments whose stated rationale is factually wrong — verify load-bearing claims rather
   than assuming the author checked.
 
+**Spec Conformance** (only when the repository has `spec-verify.yaml`)
+
+- Does every declaration that implements an L1+ requirement, and every test that covers it,
+  carry `@spec FR-<n>`? Are the ids real requirements?
+- Does the diff change `formal/` or the properties in `spec.md`? That is only acceptable in
+  an issue that asks for a spec change; anywhere else it is blocking.
+- Does the adapter stay free of logic, converting JSON and calling the implementation?
+- Does the change break a structural rule in `verify/rules/`, or a type correspondence in
+  `formal/spec-map.yaml`? Run `spec-verify ast` in your worktree to check.
+
 **Architecture & Performance**
 
 - Does the architecture follow idiomatic patterns for the project's language/framework? Is

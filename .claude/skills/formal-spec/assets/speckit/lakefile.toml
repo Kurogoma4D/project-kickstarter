@@ -1,0 +1,11 @@
+name = "speckit"
+version = "0.1.0"
+defaultTargets = ["SpecKit"]
+
+[[lean_lib]]
+name = "SpecKit"
+
+[[lean_exe]]
+name = "speckit"
+root = "SpecKitMain"
+supportInterpreter = true

@@ -1,0 +1,20 @@
+# 要件ごとの検証レベルと、形式仕様・実装の対応。
+FR-1:
+  title: <要件名>
+  level: L3
+  properties: [P1]
+  lean:
+    namespace: Spec.FR1
+    theorems: [P1]
+  types:            # Lean の型名: 実装の型名
+    Output: Result
+  gen:              # 入力生成の範囲（型名.フィールド、または 型名.コンストラクタ.フィールド）
+    Input.value: { max: 10000 }
+FR-2:
+  title: <要件名>
+  level: L2
+  properties: [P1]
+  quint:
+    module: FR2.qnt
+    invariant: invariants
+    stutter: [idle]
